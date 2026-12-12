@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codex-clock-collector"
+version = "0.3.0"
+description = "Windows collector that reads Codex quota via the official app-server"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+codex-clock-collector = "codex_clock_collector.cli:main"
+
+[tool.setuptools]
+packages = ["codex_clock_collector"]

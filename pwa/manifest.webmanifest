@@ -1,0 +1,41 @@
+{
+  "name": "Codex Clock",
+  "short_name": "Codex Clock",
+  "description": "Windows 本机多 AI 额度倒计时与局域网离线观察器。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3ede3",
+  "theme_color": "#f3ede3",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/",
+  "display_override": [
+    "standalone"
+  ],
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "prefer_related_applications": false
+}

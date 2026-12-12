@@ -1,0 +1,28 @@
+name: codex-clock
+
+services:
+  codex-clock:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: codex-clock:0.1.0
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      CODEX_CLOCK_DB: /data/codex_clock.sqlite3
+      CODEX_CLOCK_PWA_DIR: /app/pwa
+    ports:
+      - "127.0.0.1:8787:8000"
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

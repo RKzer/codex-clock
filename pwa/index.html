@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3ede3">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Codex Clock">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Codex Clock">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+  <title>Codex Clock</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/styles.css?v=18">
+</head>
+<body>
+  <div id="token-gate" class="gate" hidden>
+    <div class="gate-card">
+      <p class="eyebrow">Codex Clock</p>
+      <h1 data-i18n="gate.title">输入查看令牌</h1>
+      <p class="muted" data-i18n="gate.desc">只读令牌只保存在本机浏览器，不会出现在网址或日志里。</p>
+      <form id="token-form">
+        <label for="token-input" data-i18n="gate.label">查看令牌</label>
+        <input id="token-input" type="password" autocomplete="off" spellcheck="false" required>
+        <button type="submit" data-i18n="gate.submit">进入</button>
+      </form>
+      <p id="gate-error" class="error" role="alert"></p>
+    </div>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <main class="pages">
+      <!-- 本地 -->
+      <section id="page-local" class="page" role="tabpanel" aria-labelledby="tab-local">
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">Codex Clock</p>
+            <h1 data-i18n="local.title">本地额度</h1>
+          </div>
+          <span id="local-state" class="state-pill" data-state="unavailable" data-i18n="quota.loading">读取中</span>
+        </header>
+
+        <section class="quota-card" id="card-five" aria-labelledby="five-label">
+          <div class="quota-top">
+            <span class="quota-name" id="five-label" data-i18n="quota.five">5 小时额度</span>
+            <span class="quota-left" id="five-left">—</span>
+          </div>
+          <div class="countdown" id="five-countdown">--:--:--</div>
+          <p class="quota-reset" id="five-reset" data-i18n="quota.reset.placeholder">预计恢复 —</p>
+          <div class="bar" aria-hidden="true"><div class="bar-fill" id="five-bar"></div></div>
+          <p class="quota-note" id="five-note"></p>
+        </section>
+
+        <section class="quota-card" id="card-week" aria-labelledby="week-label">
+          <div class="quota-top">
+            <span class="quota-name" id="week-label" data-i18n="quota.week">每周额度</span>
+            <span class="quota-left" id="week-left">—</span>
+          </div>
+          <div class="countdown" id="week-countdown">--:--:--</div>
+          <p class="quota-reset" id="week-reset" data-i18n="quota.reset.placeholder">预计恢复 —</p>
+          <div class="bar" aria-hidden="true"><div class="bar-fill" id="week-bar"></div></div>
+          <p class="quota-note" id="week-note"></p>
+        </section>
+
+        <section class="sync-strip">
+          <div class="sync-copy">
+            <span class="sync-label" data-i18n="sync.label">上次同步</span>
+            <time id="local-sync">—</time>
+            <span id="local-status-text" class="sync-status"></span>
+          </div>
+          <button id="refresh" class="sync-button" type="button" data-i18n="sync.btn">同步</button>
+        </section>
+        <p id="refresh-hint" class="hint" role="status"></p>
+      </section>
+
+      <!-- 更多 AI -->
+      <section id="page-more" class="page" role="tabpanel" aria-labelledby="tab-more" hidden>
+        <header class="page-head more-head">
+          <div class="more-head-title">
+            <p class="eyebrow" data-i18n="more.eyebrow">MORE AI · 多模型额度</p>
+            <div class="more-title-row">
+              <h1 id="more-title">Antigravity</h1>
+              <span id="more-state" class="state-pill" data-state="unavailable" data-i18n="quota.loading">读取中</span>
+            </div>
+          </div>
+
+          <div class="ai-switcher" id="ai-switcher">
+            <button id="ai-switcher-btn" class="ai-switcher-btn" type="button"
+                    aria-haspopup="listbox" aria-expanded="false" aria-controls="ai-switcher-menu">
+              <span class="ai-icon-slot" id="ai-switcher-icon" aria-hidden="true"></span>
+              <span id="ai-switcher-label">Antigravity</span>
+              <svg class="ai-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="ai-switcher-menu" class="ai-switcher-menu" role="listbox" aria-label="切换 AI 服务" data-i18n-aria="more.switcher.aria" hidden>
+              <button type="button" class="ai-option is-selected" role="option" aria-selected="true" data-provider="antigravity">
+                <span class="ai-option-icon antigravity" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 3.5 18.8 19.5l-3.1-1.3-3.7-8.7-3.7 8.7-3.1 1.3Z"/><path d="M7.8 14.5c2.7-1.1 5.7-1.1 8.4 0"/></svg>
+                </span>
+                <span class="ai-option-copy">
+                  <strong>Antigravity</strong>
+                  <small data-i18n="more.ag.sub">5 小时 / 每周额度</small>
+                </span>
+                <span class="ai-option-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="ai-option" role="option" aria-selected="false" data-provider="deepseek">
+                <span class="ai-option-icon deepseek" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4.5 13.5c2.2-4.8 6.4-7.2 10.7-6.3 2.3.5 3.9 2.1 4.3 4.3-1.6-.6-3.1-.3-4.3.7 1.3.7 2.2 1.8 2.4 3.4-2.6 2.6-6.9 3.2-10.2 1.4-1.4-.8-2.3-2-2.9-3.5Z"/><circle cx="13.8" cy="10.2" r="1"/></svg>
+                </span>
+                <span class="ai-option-copy">
+                  <strong>DeepSeek</strong>
+                  <small id="ds-option-sub" data-i18n="more.ds.sub.placeholder">账户余额 · 占位</small>
+                </span>
+                <span class="ai-option-check" aria-hidden="true">✓</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div id="more-view-antigravity" class="more-view">
+          <section class="quota-card" id="ag-card-five" aria-labelledby="ag-five-label">
+            <div class="quota-top">
+              <span class="quota-name" id="ag-five-label" data-i18n="quota.five">5 小时额度</span>
+              <span class="quota-left" id="ag-five-left">—</span>
+            </div>
+            <div class="countdown" id="ag-five-countdown">--:--:--</div>
+            <p class="quota-reset" id="ag-five-reset" data-i18n="quota.reset.placeholder">预计恢复 —</p>
+            <div class="bar" aria-hidden="true"><div class="bar-fill" id="ag-five-bar"></div></div>
+            <p class="quota-note" id="ag-five-note"></p>
+          </section>
+
+          <section class="quota-card" id="ag-card-week" aria-labelledby="ag-week-label">
+            <div class="quota-top">
+              <span class="quota-name" id="ag-week-label" data-i18n="quota.week">每周额度</span>
+              <span class="quota-left" id="ag-week-left">—</span>
+            </div>
+            <div class="countdown" id="ag-week-countdown">--:--:--</div>
+            <p class="quota-reset" id="ag-week-reset" data-i18n="quota.reset.placeholder">预计恢复 —</p>
+            <div class="bar" aria-hidden="true"><div class="bar-fill" id="ag-week-bar"></div></div>
+            <p class="quota-note" id="ag-week-note"></p>
+          </section>
+
+          <section class="sync-strip">
+            <div class="sync-copy">
+              <span class="sync-label" data-i18n="sync.label">上次同步</span>
+              <time id="ag-sync">—</time>
+              <span id="ag-status-text" class="sync-status"></span>
+            </div>
+            <button id="ag-refresh" class="sync-button" type="button" data-i18n="sync.btn">同步</button>
+          </section>
+          <p id="ag-refresh-hint" class="hint" role="status"></p>
+          <p id="ag-source-note" class="source-note"></p>
+        </div>
+
+        <div id="more-view-deepseek" class="more-view" hidden>
+          <section class="quota-card placeholder-card" id="ds-card-balance" aria-labelledby="ds-balance-label">
+            <div class="quota-top">
+              <span class="quota-name" id="ds-balance-label" data-i18n="more.ds.balance_label">账户可用余额</span>
+              <span class="quota-left" id="ds-avail-tag" data-i18n="more.ds.avail.placeholder">暂未接入</span>
+            </div>
+            <div class="countdown" id="ds-total">¥ --.--</div>
+            <p class="quota-reset" id="ds-subtitle" data-i18n="more.ds.subtitle.placeholder">按余额展示 · 当前为占位视图</p>
+            <div class="bar" aria-hidden="true"><div class="bar-fill" id="ds-bar"></div></div>
+            <p class="quota-note" id="ds-note"></p>
+          </section>
+
+          <section class="quota-card placeholder-card" id="ds-card-detail" aria-labelledby="ds-detail-label">
+            <div class="quota-top">
+              <span class="quota-name" id="ds-detail-label" data-i18n="more.ds.detail_label">余额构成</span>
+              <span class="quota-left" id="ds-detail-tag" data-i18n="more.ds.detail_tag.placeholder">API 扩展位</span>
+            </div>
+            <div class="summary-grid placeholder-grid">
+              <div>
+                <span class="summary-label" data-i18n="more.ds.granted">赠送余额</span>
+                <strong id="ds-granted">—</strong>
+              </div>
+              <div>
+                <span class="summary-label" data-i18n="more.ds.topped">充值余额</span>
+                <strong id="ds-topped">—</strong>
+              </div>
+            </div>
+            <p class="source-note" id="ds-source-note" data-i18n="more.ds.source.placeholder">在 .env 配置 DEEPSEEK_BALANCE_API_KEY 后，后端将通过只读接口 GET /user/balance 查询账户余额（绝不下发密钥到手机）。</p>
+          </section>
+
+          <section class="sync-strip">
+            <div class="sync-copy">
+              <span class="sync-label" data-i18n="sync.query.label">上次查询</span>
+              <time id="ds-sync">—</time>
+              <span id="ds-status-text" class="sync-status" data-i18n="more.ds.pill.placeholder">占位预览</span>
+            </div>
+            <button id="ds-refresh" class="sync-button" type="button" data-i18n="sync.btn" disabled>同步</button>
+          </section>
+          <p id="ds-refresh-hint" class="hint" role="status"></p>
+        </div>
+      </section>
+
+      <!-- 设置 -->
+      <section id="page-settings" class="page" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <header class="page-head">
+          <div>
+            <p class="eyebrow">Codex Clock</p>
+            <h1 data-i18n="settings.title">设置</h1>
+          </div>
+        </header>
+
+        <section class="settings-card" id="lang-card" aria-labelledby="lang-title">
+          <div class="settings-head">
+            <div>
+              <h2 id="lang-title" data-i18n="settings.lang.title">界面语言</h2>
+              <p data-i18n="settings.lang.desc">切换当前设备的显示语言，立即生效并保存在本机浏览器。</p>
+            </div>
+          </div>
+          <div class="settings-row">
+            <span id="lang-label" data-i18n="settings.lang.label">显示语言</span>
+            <div class="lang-switcher" id="lang-switcher">
+              <button id="lang-switcher-btn" class="lang-switcher-btn" type="button"
+                      aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-switcher-menu"
+                      aria-labelledby="lang-label lang-switcher-label">
+                <span class="lang-globe-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg>
+                </span>
+                <span id="lang-switcher-label">简体中文</span>
+                <svg class="ai-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="lang-switcher-menu" class="lang-switcher-menu" role="listbox" aria-labelledby="lang-label" hidden>
+                <button type="button" class="lang-option is-selected" role="option" aria-selected="true" data-lang="zh-CN">
+                  <span class="lang-option-copy"><strong>简体中文</strong><small>Simplified Chinese</small></span>
+                  <span class="ai-option-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="lang-option" role="option" aria-selected="false" data-lang="zh-TW">
+                  <span class="lang-option-copy"><strong>繁體中文</strong><small>Traditional Chinese</small></span>
+                  <span class="ai-option-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="lang-option" role="option" aria-selected="false" data-lang="en">
+                  <span class="lang-option-copy"><strong>English</strong><small>English</small></span>
+                  <span class="ai-option-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="lang-option" role="option" aria-selected="false" data-lang="ja">
+                  <span class="lang-option-copy"><strong>日本語</strong><small>Japanese</small></span>
+                  <span class="ai-option-check" aria-hidden="true">✓</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card" aria-labelledby="notify-title" data-feature="countdown-notification">
+          <div class="settings-head">
+            <div>
+              <h2 id="notify-title" data-i18n="settings.notify.title">额度倒计时通知</h2>
+              <p data-i18n="settings.notify.desc">在额度即将恢复前发送本地提醒（默认关闭）。</p>
+            </div>
+          </div>
+          <div class="settings-row">
+            <span id="notify-label" data-i18n="settings.notify.switch">通知开关</span>
+            <label class="switch">
+              <input id="notify-toggle" type="checkbox" role="switch"
+                     aria-labelledby="notify-title" aria-describedby="notify-note">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div id="notify-options" class="notify-options" hidden>
+            <div class="notify-select-row">
+              <label for="notify-five" data-i18n="quota.five">5 小时额度</label>
+              <div class="notify-select-wrap">
+                <span data-i18n="settings.notify.before_prefix">在</span>
+                <select id="notify-five">
+                  <option value="never" data-i18n="settings.notify.opt.never">从不</option>
+                  <option value="5" selected data-i18n="settings.notify.opt.5">5 分钟</option>
+                  <option value="10" data-i18n="settings.notify.opt.10">10 分钟</option>
+                  <option value="30" data-i18n="settings.notify.opt.30">30 分钟</option>
+                  <option value="60" data-i18n="settings.notify.opt.60">1 小时</option>
+                </select>
+                <span data-i18n="settings.notify.before_suffix">之前通知</span>
+              </div>
+            </div>
+            <div class="notify-select-row">
+              <label for="notify-week" data-i18n="quota.week">每周额度</label>
+              <div class="notify-select-wrap">
+                <span data-i18n="settings.notify.before_prefix">在</span>
+                <select id="notify-week">
+                  <option value="never" data-i18n="settings.notify.opt.never">从不</option>
+                  <option value="5" data-i18n="settings.notify.opt.5">5 分钟</option>
+                  <option value="10" data-i18n="settings.notify.opt.10">10 分钟</option>
+                  <option value="30" selected data-i18n="settings.notify.opt.30">30 分钟</option>
+                  <option value="60" data-i18n="settings.notify.opt.60">1 小时</option>
+                </select>
+                <span data-i18n="settings.notify.before_suffix">之前通知</span>
+              </div>
+            </div>
+            <div class="settings-row mobile-only" id="notify-persistent-row">
+              <div>
+                <span id="notify-persistent-label" data-i18n="settings.notify.persistent.label">倒计时常驻通知（仅手机端）</span>
+                <small class="notify-sub" data-i18n="settings.notify.persistent.sub">PWA 保持运行期间通过系统通知栏展示当前倒计时。</small>
+              </div>
+              <label class="switch">
+                <input id="notify-persistent" type="checkbox" role="switch"
+                       aria-labelledby="notify-persistent-label">
+                <span class="switch-track" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+          <p id="notify-note" class="settings-note" data-i18n="settings.notify.note.off">默认关闭；仅在你主动开启通知开关时才会请求系统通知权限。</p>
+        </section>
+
+        <section id="desktop-resolution-card" class="settings-card desktop-only" aria-labelledby="desktop-resolution-title" hidden>
+          <div class="settings-head">
+            <div>
+              <h2 id="desktop-resolution-title" data-i18n="settings.res.title">窗口大小</h2>
+              <p data-i18n="settings.res.desc">按当前屏幕识别可用尺寸，选择后点“应用”才会改变窗口，界面将随窗口整体缩放。</p>
+            </div>
+          </div>
+          <div class="resolution-settings standalone">
+            <div class="resolution-controls">
+              <select id="desktop-resolution" aria-describedby="resolution-note" disabled>
+                <option value="" data-i18n="settings.res.loading">正在读取屏幕尺寸…</option>
+              </select>
+              <button id="desktop-resolution-apply" type="button" data-i18n="settings.res.apply" disabled>应用</button>
+            </div>
+            <p id="resolution-note" class="settings-note"></p>
+          </div>
+        </section>
+
+        <section id="desktop-settings" class="settings-card desktop-only" aria-labelledby="desktop-settings-title" hidden>
+          <div class="settings-head">
+            <div>
+              <h2 id="desktop-settings-title" data-i18n="settings.desktop.title">Windows 桌面</h2>
+              <p data-i18n="settings.desktop.desc">仅在 Windows 桌面窗口显示，不写入手机设置。</p>
+            </div>
+          </div>
+          <fieldset class="desktop-choice">
+            <legend data-i18n="settings.desktop.legend">关闭窗口时</legend>
+            <label>
+              <input type="radio" name="desktop-close" value="tray" checked>
+              <span><strong data-i18n="settings.desktop.tray.title">最小化到系统托盘（默认，关闭窗口不退出后台服务）</strong><small data-i18n="settings.desktop.tray.sub">后台服务继续运行，手机仍可访问。</small></span>
+            </label>
+            <label>
+              <input type="radio" name="desktop-close" value="quit">
+              <span><strong data-i18n="settings.desktop.quit.title">退出整个应用</strong><small data-i18n="settings.desktop.quit.sub">只停止由桌面程序管理的后台服务。</small></span>
+            </label>
+          </fieldset>
+          <p id="desktop-settings-note" class="settings-note" data-i18n="settings.desktop.note.default">设置保存在 Windows 用户配置中，不写入共享 SQLite。</p>
+        </section>
+      </section>
+    </main>
+
+    <nav class="tabbar" role="tablist" aria-label="页面切换" data-i18n-aria="tab.aria">
+      <button id="tab-local" class="tab active" role="tab" aria-selected="true" aria-controls="page-local" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 12 3l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1Z"/></svg>
+        <span data-i18n="tab.local">本地</span>
+      </button>
+      <button id="tab-more" class="tab" role="tab" aria-selected="false" aria-controls="page-more" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><path d="M16.75 13.75v6M13.75 16.75h6"/></svg>
+        <span data-i18n="tab.more">更多 AI</span>
+      </button>
+      <button id="tab-settings" class="tab" role="tab" aria-selected="false" aria-controls="page-settings" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 8.9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+        <span data-i18n="tab.settings">设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="/i18n.js?v=18" defer></script>
+  <script src="/app.js?v=18" defer></script>
+</body>
+</html>

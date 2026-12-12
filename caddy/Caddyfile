@@ -1,0 +1,18 @@
+{
+	admin off
+	auto_https disable_redirects
+	persist_config off
+	storage file_system {
+		root "{$CODEX_CLOCK_CADDY_DATA}"
+	}
+}
+
+https://{$CODEX_CLOCK_LAN_HOST}:{$CODEX_CLOCK_HTTPS_PORT:8443} {
+	bind {$CODEX_CLOCK_LAN_HOST}
+	tls internal
+	reverse_proxy 127.0.0.1:{$CODEX_CLOCK_BACKEND_PORT:8787}
+	encode zstd gzip
+	header {
+		-Server
+	}
+}

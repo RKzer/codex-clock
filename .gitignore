@@ -1,0 +1,53 @@
+# Local runtime and secrets
+.env
+.env.*
+!.env.example
+.venv/
+.venv*/
+data/
+.runtime/
+certs/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.key
+*.pem
+*.crt
+
+# Downloaded local binaries
+tools/caddy/caddy.exe
+tools/caddy/*.zip
+tools/jdk/
+tools/sdk/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pytest-tmp/
+.pytest-work/
+.pytest-full/
+.pytest-run*/
+.pip-cache/
+.wheels/
+
+# Node / browser
+node_modules/
+.npm-cache/
+.npm-tmp/
+.edge-profile*/
+tests/e2e/package-lock.json
+
+# Temporary & verification artifacts
+.tmp/
+*.log
+review.zip
+review-diff.md
+verification/artifacts/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Sensitive local backups
+backups/

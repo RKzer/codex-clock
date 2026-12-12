@@ -1,0 +1,9 @@
+{
+  "name": "codex-clock-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Browser-level checks for the Codex Clock PWA",
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}
